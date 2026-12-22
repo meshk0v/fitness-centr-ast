@@ -758,8 +758,11 @@
   }
 
   /* ---------- запуск ---------- */
-  const startTab = (location.hash.slice(1) || tg?.initDataUnsafe?.start_param || '').split('?')[0];
-  go(['schedule', 'book', 'prices', 'cabinet'].includes(startTab) ? startTab : 'home');
+  // Вкладка из ссылки бота (?tab=cabinet) или из старта (startapp=cabinet). В hash Telegram кладёт свои данные (#tgWebAppData=...)
+  const TABS = ['schedule', 'book', 'prices', 'cabinet'];
+  const wanted = [new URLSearchParams(location.search).get('tab'), tg?.initDataUnsafe?.start_param, location.hash.slice(1).split('&')[0]];
+  const startTab = wanted.find((x) => TABS.includes(x)) || '';
+  go(startTab || 'home');
   loadSlots(); loadMe(); loadReviews();
   let seen = false;
   try { seen = !!localStorage.getItem(TOUR_KEY); } catch {}

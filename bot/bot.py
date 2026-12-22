@@ -44,7 +44,7 @@ DATA = load_data(Path(os.getenv("DATA_JS") or next(p for p in (HERE / "data.js",
                                                      if p.exists())))
 TZ = ZoneInfo(DATA["club"]["tz"])
 # После обновления мини-аппа увеличьте v, иначе Telegram может показать старую версию
-APP_URL = os.getenv("APP_URL") or "https://meshk0v.github.io/fitness-centr-ast/?v=2"
+APP_URL = os.getenv("APP_URL") or "https://meshk0v.github.io/fitness-centr-ast/?v=3"
 ORIGIN = "https://meshk0v.github.io"
 PORT = int(os.getenv("PORT") or 8098)
 ADMINS = [int(x) for x in (os.getenv("ADMIN_IDS") or "").split(",") if x.strip()]
@@ -328,13 +328,13 @@ def user_kb(b):
     rows = []
     if b["status"] in ACTIVE and b["start"] > now_ts():
         rows.append([InlineKeyboardButton(text="Отменить запись", callback_data=f"b:cancel:{b['id']}")])
-    rows.append([InlineKeyboardButton(text="📋 Мои записи", web_app=WebAppInfo(url=APP_URL + "#cabinet"))])
+    rows.append([InlineKeyboardButton(text="📋 Мои записи", web_app=WebAppInfo(url=APP_URL + "&tab=cabinet"))])
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
 def app_kb(text="💪 Открыть фитнес-центр", tab=""):
     return InlineKeyboardMarkup(inline_keyboard=[[
-        InlineKeyboardButton(text=text, web_app=WebAppInfo(url=APP_URL + (f"#{tab}" if tab else "")))]])
+        InlineKeyboardButton(text=text, web_app=WebAppInfo(url=APP_URL + (f"&tab={tab}" if tab else "")))]])
 
 
 async def tell(bot, chat_id, text, kb=None):
