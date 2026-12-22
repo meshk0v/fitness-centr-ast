@@ -1,0 +1,6 @@
+photo_*.jpg
+.env
+*.db*
+.venv/
+__pycache__/
+preview/

@@ -1,0 +1,20 @@
+[Unit]
+Description=Telegram bot (Fitness centr ast)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=zvukoiskatel
+WorkingDirectory=/opt/fitness-bot
+Environment=TZ=Europe/Astrakhan PYTHONUNBUFFERED=1
+ExecStart=/opt/fitness-bot/.venv/bin/python bot.py
+Restart=always
+RestartSec=10
+MemoryMax=300M
+NoNewPrivileges=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/opt/fitness-bot
+
+[Install]
+WantedBy=multi-user.target
