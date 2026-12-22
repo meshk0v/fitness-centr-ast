@@ -191,6 +191,7 @@
         </div>
         <div class="map"><iframe loading="lazy" title="Карта" src="https://yandex.ru/map-widget/v1/?text=${encodeURIComponent(c.city + ', ' + c.address)}&z=16"></iframe></div>
       </section>
+      <button class="link" data-tour style="display:block;margin:24px auto 0">Как пользоваться приложением</button>
       <p class="foot">${esc(c.full)} · ${esc(c.address)}</p>`;
   }
   function reviewsHtml() {
@@ -667,6 +668,7 @@
     }
     if (ds.photo !== undefined) { const g = D.gallery[+ds.photo]; $('img', viewer).src = g.src; $('img', viewer).alt = g.alt; viewer.hidden = false; syncBack(); return; }
     if (ds.review !== undefined) return reviewSheet();
+    if (ds.tour !== undefined) return tour(0);
     if (ds.map !== undefined) return openLink(`https://yandex.ru/maps/?text=${encodeURIComponent(D.club.city + ', ' + D.club.address)}`);
     if (ds.price) { st.price = ds.price; return go('prices'); }
     // расписание
@@ -714,8 +716,53 @@
     }
   });
 
+
+  /* =========================================================
+     ОБУЧЕНИЕ при первом входе
+     ========================================================= */
+  const TOUR_KEY = 'fc-tour-1';
+  const TOUR = [
+    { title: 'Добро пожаловать!', text: `Здесь можно записаться на тренировку, посмотреть расписание, цены и свой абонемент. Покажем за полминуты, что где.`, logo: true },
+    { tab: 'home', title: 'Клуб', text: 'Залы, направления, тренеры, фото, отзывы и контакты. Нажмите на тренера, чтобы узнать о нём больше.' },
+    { tab: 'schedule', title: 'Расписание', text: 'Групповые занятия на две недели вперёд. Видно, сколько осталось мест. Записаться можно в одно касание.' },
+    { tab: 'book', title: 'Запись', text: 'Групповое занятие, персональная тренировка, пробное занятие или массаж. Выберите тренера, день и время.' },
+    { tab: 'prices', title: 'Цены', text: 'Все абонементы и акции. Нажмите на абонемент, оставьте телефон, и администратор свяжется с вами.' },
+    { tab: 'cabinet', title: 'Кабинет', text: 'Ваш абонемент, сколько дней и посещений осталось, все записи. Здесь же можно отменить или перенести запись.' },
+    { title: 'Напоминания в Telegram', text: 'Подтверждение записи и напоминания за сутки и за 2 часа до занятия придут в чат с ботом.', icon: 'bell' },
+  ];
+  function tour(i = 0) {
+    $('#tour')?.remove();
+    const s = TOUR[i];
+    if (!s) { try { localStorage.setItem(TOUR_KEY, '1'); } catch {} return; }
+    const el = document.createElement('div');
+    el.id = 'tour';
+    el.className = 'tour';
+    const btn = s.tab && $(`#tabs [data-tab="${s.tab}"]`);
+    let spot = '';
+    if (btn) {
+      const r = btn.getBoundingClientRect();
+      spot = `<div class="tour-spot" style="left:${r.left + 4}px;top:${r.top - (s.tab === 'book' ? 12 : 2)}px;width:${r.width - 8}px;height:${r.height + (s.tab === 'book' ? 14 : 4)}px"></div>`;
+    }
+    el.innerHTML = `${spot || '<div class="tour-dim"></div>'}
+      <div class="tour-card${btn ? '' : ' mid'}">
+        ${s.logo ? `<svg class="tour-logo"><use href="#mark"/></svg>` : s.icon ? `<div class="ok-ico" style="background:#0d2a2b;color:var(--neon)">${icon(s.icon)}</div>` : ''}
+        <h3>${esc(s.title)}</h3><p>${esc(s.text)}</p>
+        <div class="tour-dots">${TOUR.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</div>
+        <div class="btn-row">${i < TOUR.length - 1 ? '<button class="btn ghost sm" data-tskip>Пропустить</button>' : ''}
+          <button class="btn neon sm" data-tnext>${i === 0 ? 'Показать' : i === TOUR.length - 1 ? 'Начать' : 'Далее'}</button></div>
+      </div>`;
+    document.body.appendChild(el);
+    if (s.tab) go(s.tab);
+    $('[data-tnext]', el).addEventListener('click', (e) => { e.stopPropagation(); haptic(); tour(i + 1); if (i === TOUR.length - 1) go('home'); });
+    $('[data-tskip]', el)?.addEventListener('click', (e) => { e.stopPropagation(); tour(TOUR.length); go('home'); });
+  }
+
   /* ---------- запуск ---------- */
   const startTab = (location.hash.slice(1) || tg?.initDataUnsafe?.start_param || '').split('?')[0];
   go(['schedule', 'book', 'prices', 'cabinet'].includes(startTab) ? startTab : 'home');
   loadSlots(); loadMe(); loadReviews();
+  let seen = false;
+  try { seen = !!localStorage.getItem(TOUR_KEY); } catch {}
+  if (!seen && !startTab) setTimeout(() => tour(0), 500);
+  window.__tour = tour;
 })();
