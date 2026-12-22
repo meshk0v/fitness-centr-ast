@@ -299,3 +299,89 @@ section.block{margin:30px 0 0}
 .tour-dots{display:flex;gap:6px;justify-content:center;margin-top:14px}
 .tour-dots i{width:6px;height:6px;border-radius:9px;background:var(--line2);transition:width .2s}
 .tour-dots i.on{width:18px;background:var(--neon)}
+
+/* ===== читаемость: крупнее и контрастнее текст, меньше заглавных букв и свечения ===== */
+:root{--soft:#b3c3c4;--dim:#82959a;--card:#151c1e;--line2:#2c3b3e;--glow:0 0 0 1px rgba(60,232,220,.45),0 0 12px rgba(60,232,220,.16)}
+body{font-size:16px;line-height:1.55;background:radial-gradient(120% 50% at 50% -10%,#0e2526 0%,transparent 60%),var(--bg);-webkit-font-smoothing:antialiased}
+.view{padding:22px 18px 12px}
+section.block{margin-top:40px}
+h2{font-size:22px;text-transform:none;letter-spacing:.01em;margin-bottom:16px}
+.small,.muted.small{font-size:14px}
+.link{font-size:14.5px}
+.demo-bar{font-size:13.5px;line-height:1.45;margin:12px 18px 0;padding:11px 14px}
+.open-state{font-size:13px}
+
+/* главная */
+.hero{padding:28px 22px 24px;box-shadow:none;border:1px solid #1e5c5a;
+  background:linear-gradient(170deg,rgba(10,13,14,.35),rgba(10,13,14,.94) 65%),url(img/gallery/squat.webp) center 30%/cover}
+.hero::after{display:none}
+.hero .kicker{font-size:13px;letter-spacing:.06em}
+.hero h1{font-size:32px;text-shadow:none}
+.hero p{font-size:16px;color:#dbe6e6}
+.fact{padding:14px 8px}
+.fact span{font-size:13px}
+.promo{padding:20px}
+.promo h3{font-family:Manrope,sans-serif;font-weight:800;text-transform:none;font-size:19px;line-height:1.3;letter-spacing:0}
+.promo p{font-size:14.5px;line-height:1.5;color:#cfe0df}
+.zone{padding:16px;gap:14px}
+.zone h3{font-size:16.5px}
+.zone p{font-size:15px;line-height:1.5;margin-top:4px}
+.dir h3{font-family:Manrope,sans-serif;font-weight:800;text-transform:none;font-size:17px;letter-spacing:0}
+.dir p{font-size:14.5px;line-height:1.5}
+.dir div{padding:16px}
+.tcard b{font-size:15px}
+.tcard span{font-size:13px}
+.review p{font-size:15.5px;line-height:1.55}
+.review .who,.empty{font-size:14.5px}
+.crow{padding:15px 16px;font-size:15.5px}
+.crow small{font-size:13.5px;margin-top:1px}
+.foot{font-size:13px}
+
+/* расписание и запись */
+.day small{font-size:12px}
+.cls{padding:16px}
+.cls h3{font-size:16.5px;line-height:1.35}
+.cls p{font-size:14px;margin-top:4px}
+.places,.chip{font-size:13px}
+.note{font-size:14.5px;line-height:1.5;color:#c3d1d2;padding:14px 16px}
+.step h3{font-size:14px;letter-spacing:.06em;color:#c3d1d2}
+.choice{padding:16px 14px}
+.choice b{font-size:15.5px}
+.choice span{font-size:13.5px;line-height:1.35}
+.opt{padding:12px 14px}
+.opt b{font-size:15.5px}
+.opt small{font-size:13.5px;line-height:1.35}
+.slot{font-size:15px;padding:12px 0}
+.slot[disabled]{opacity:.22}
+.summary{font-size:15.5px;padding:16px;gap:9px}
+.field span{font-size:14px}
+
+/* цены */
+.seg button{font-size:14.5px;padding:10px 16px}
+.pgroup>h3{font-family:Manrope,sans-serif;font-weight:800;text-transform:none;font-size:17px;letter-spacing:0;padding:16px 16px 12px}
+.pgroup>p{font-size:14px;line-height:1.45;padding:12px 16px 2px}
+.prow{padding:15px 16px}
+.prow .n b{font-size:15.5px;line-height:1.35}
+.prow .n small{font-size:13.5px}
+.prow .p{font-family:Manrope,sans-serif;font-weight:800;font-size:17.5px}
+.prow .p small{font-size:12.5px;font-weight:600}
+
+/* кабинет и шторка */
+.card h3{font-family:Manrope,sans-serif;font-weight:800;text-transform:none;font-size:18px;letter-spacing:0;line-height:1.3}
+.card .lbl{font-size:13px;letter-spacing:.06em}
+.meter .row{font-size:14.5px}
+.bk{padding:16px}
+.bk h3{font-size:16px;line-height:1.35}
+.bk .when{font-size:15px}
+.bk .sub{font-size:14px}
+.client b{font-size:15.5px}
+.client small{font-size:13.5px}
+.sheet h2{font-size:21px}
+.skills span{font-size:14px;padding:7px 12px}
+.tour-card h3{font-family:Manrope,sans-serif;font-weight:800;text-transform:none;font-size:20px;letter-spacing:0}
+.tour-card p{font-size:15.5px;line-height:1.55}
+.tabs button{font-size:12px}
+.toast{font-size:15px}
+.hero .btn-row{flex-direction:column;gap:10px}
+.bk .top-row .chip{white-space:nowrap;flex:none}
+.bk .top-row{align-items:center}
