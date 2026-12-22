@@ -44,7 +44,7 @@ DATA = load_data(Path(os.getenv("DATA_JS") or next(p for p in (HERE / "data.js",
                                                      if p.exists())))
 TZ = ZoneInfo(DATA["club"]["tz"])
 # После обновления мини-аппа увеличьте v, иначе Telegram может показать старую версию
-APP_URL = os.getenv("APP_URL") or "https://meshk0v.github.io/fitness-centr-ast/?v=4"
+APP_URL = os.getenv("APP_URL") or "https://meshk0v.github.io/fitness-centr-ast/?v=5"
 ORIGIN = "https://meshk0v.github.io"
 PORT = int(os.getenv("PORT") or 8098)
 ADMINS = [int(x) for x in (os.getenv("ADMIN_IDS") or "").split(",") if x.strip()]

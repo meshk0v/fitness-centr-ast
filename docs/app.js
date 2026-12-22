@@ -75,11 +75,17 @@
   /* ---------- шторка ---------- */
   const wrap = $('#sheetWrap'), sheet = $('#sheet');
   function openSheet(html, mount) {
+    clearTimeout(closeSheet.t); wrap.classList.remove('closing');
     sheet.innerHTML = html; wrap.hidden = false; sheet.scrollTop = 0;
     document.body.style.overflow = 'hidden';
     mount?.(sheet); syncBack();
   }
-  function closeSheet() { wrap.hidden = true; sheet.innerHTML = ''; document.body.style.overflow = ''; syncBack(); }
+  function closeSheet() {
+    if (wrap.hidden || wrap.classList.contains('closing')) return;
+    wrap.classList.add('closing');
+    document.body.style.overflow = '';
+    closeSheet.t = setTimeout(() => { wrap.hidden = true; wrap.classList.remove('closing'); sheet.innerHTML = ''; syncBack(); }, 300);
+  }
   wrap.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) closeSheet(); });
   const viewer = $('#viewer');
   viewer.addEventListener('click', () => { viewer.hidden = true; syncBack(); });
@@ -730,32 +736,72 @@
     { tab: 'cabinet', title: 'Кабинет', text: 'Ваш абонемент, сколько дней и посещений осталось, все записи. Здесь же можно отменить или перенести запись.' },
     { title: 'Напоминания в Telegram', text: 'Подтверждение записи и напоминания за сутки и за 2 часа до занятия придут в чат с ботом.', icon: 'bell' },
   ];
-  function tour(i = 0) {
-    $('#tour')?.remove();
+  // Окно обучения создаётся один раз: подсветка переезжает между вкладками, карточка плавно меняет текст
+  let tourEl = null, tourStep = 0, tourBusy = false;
+  function tourCard(i) {
     const s = TOUR[i];
-    if (!s) { try { localStorage.setItem(TOUR_KEY, '1'); } catch {} return; }
-    const el = document.createElement('div');
-    el.id = 'tour';
-    el.className = 'tour';
-    const btn = s.tab && $(`#tabs [data-tab="${s.tab}"]`);
-    let spot = '';
-    if (btn) {
-      const r = btn.getBoundingClientRect();
-      spot = `<div class="tour-spot" style="left:${r.left + 4}px;top:${r.top - (s.tab === 'book' ? 12 : 2)}px;width:${r.width - 8}px;height:${r.height + (s.tab === 'book' ? 14 : 4)}px"></div>`;
-    }
-    el.innerHTML = `${spot || '<div class="tour-dim"></div>'}
-      <div class="tour-card${btn ? '' : ' mid'}">
-        ${s.logo ? `<svg class="tour-logo"><use href="#mark"/></svg>` : s.icon ? `<div class="ok-ico" style="background:#0d2a2b;color:var(--neon)">${icon(s.icon)}</div>` : ''}
-        <h3>${esc(s.title)}</h3><p>${esc(s.text)}</p>
-        <div class="tour-dots">${TOUR.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</div>
-        <div class="btn-row">${i < TOUR.length - 1 ? '<button class="btn ghost sm" data-tskip>Пропустить</button>' : ''}
-          <button class="btn neon sm" data-tnext>${i === 0 ? 'Показать' : i === TOUR.length - 1 ? 'Начать' : 'Далее'}</button></div>
-      </div>`;
-    document.body.appendChild(el);
-    if (s.tab) go(s.tab);
-    $('[data-tnext]', el).addEventListener('click', (e) => { e.stopPropagation(); haptic(); tour(i + 1); if (i === TOUR.length - 1) go('home'); });
-    $('[data-tskip]', el)?.addEventListener('click', (e) => { e.stopPropagation(); tour(TOUR.length); go('home'); });
+    return `${s.logo ? `<svg class="tour-logo"><use href="#mark"/></svg>` : s.icon ? `<div class="ok-ico" style="background:#0d2a2b;color:var(--neon)">${icon(s.icon)}</div>` : ''}
+      <h3>${esc(s.title)}</h3><p>${esc(s.text)}</p>
+      <div class="tour-dots">${TOUR.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</div>
+      <div class="btn-row">${i < TOUR.length - 1 ? '<button class="btn ghost sm" data-tskip>Пропустить</button>' : ''}
+        <button class="btn neon sm" data-tnext>${i === 0 ? 'Показать' : i === TOUR.length - 1 ? 'Начать' : 'Далее'}</button></div>`;
   }
+  function tourPlace(i) {
+    const s = TOUR[i], spot = $('.tour-spot', tourEl), card = $('.tour-card', tourEl);
+    const btn = s.tab && $(`#tabs [data-tab="${s.tab}"]`);
+    if (btn) {
+      const r = btn.getBoundingClientRect(), big = s.tab === 'book';
+      Object.assign(spot.style, { left: r.left + 1 + 'px', top: r.top - (big ? 12 : 2) + 'px', width: r.width - 2 + 'px', height: r.height + (big ? 14 : 4) + 'px' });
+    } else {
+      Object.assign(spot.style, { left: innerWidth / 2 + 'px', top: innerHeight / 2 + 'px', width: '0px', height: '0px' });
+    }
+    spot.classList.toggle('none', !btn);
+    const h = card.offsetHeight, tabsTop = $('#tabs').getBoundingClientRect().top;
+    card.style.top = (btn ? tabsTop - h - 26 : Math.max(16, (innerHeight - h) / 2)) + 'px';
+    card.classList.toggle('center', !btn);
+  }
+  function tourShow(i) {
+    if (tourBusy) return;
+    if (i >= TOUR.length) return tourClose();
+    const card = $('.tour-card', tourEl), first = !card.innerHTML;
+    tourStep = i;
+    if (TOUR[i].tab && TOUR[i].tab !== st.tab) go(TOUR[i].tab);
+    if (first) { card.innerHTML = tourCard(i); tourPlace(i); return; }
+    tourBusy = true;
+    card.classList.add('swap');
+    setTimeout(() => {
+      card.innerHTML = tourCard(i);
+      tourPlace(i);
+      requestAnimationFrame(() => card.classList.remove('swap'));
+      setTimeout(() => (tourBusy = false), 260);
+    }, 200);
+  }
+  function tourClose() {
+    try { localStorage.setItem(TOUR_KEY, '1'); } catch {}
+    if (!tourEl) return;
+    const el = tourEl;
+    tourEl = null;
+    el.classList.remove('in');
+    setTimeout(() => el.remove(), 450);
+    if (st.tab !== 'home') go('home');
+  }
+  function tour(i = 0) {
+    if (tourEl) return tourShow(i);
+    tourEl = document.createElement('div');
+    tourEl.id = 'tour';
+    tourEl.className = 'tour';
+    tourEl.innerHTML = '<div class="tour-spot none"></div><div class="tour-card"></div>';
+    document.body.appendChild(tourEl);
+    tourEl.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (e.target.closest('[data-tnext]')) { haptic(); tourShow(tourStep + 1); }
+      else if (e.target.closest('[data-tskip]')) tourClose();
+    });
+    if (st.tab !== 'home' && !TOUR[i].tab) go('home');
+    tourShow(i);
+    requestAnimationFrame(() => requestAnimationFrame(() => tourEl?.classList.add('in')));
+  }
+  addEventListener('resize', () => tourEl && !tourBusy && tourPlace(tourStep));
 
   /* ---------- запуск ---------- */
   // Вкладка из ссылки бота (?tab=cabinet) или из старта (startapp=cabinet). В hash Telegram кладёт свои данные (#tgWebAppData=...)
