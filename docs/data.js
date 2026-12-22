@@ -22,7 +22,7 @@ window.DATA = {
   },
 
   "api": "https://fitness.146-0-73-140.sslip.io",
-  "bot": "",
+  "bot": "fitness_centr_ast_bot",
 
   "zones": [
     { "id": "women", "title": "Закрытый женский зал", "icon": "lock",
